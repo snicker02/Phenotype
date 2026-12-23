@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Phenotype — your photo decides the controls</title>
+<meta name="description" content="Upload a photo. Phenotype reads its colors, areas, light, texture and structure, and turns what it finds into sliders you can push into art.">
+<!-- Phenotype — MIT License — Copyright (c) 2026 Brad Stefanov (snicker02). Created with help from Claude AI. -->
+<link rel="stylesheet" href="snicker-kit.css?v=1.0.0">
+<script src="snicker-kit.js?v=1.0.0"></script>
+<link rel="stylesheet" href="phenotype.css?v=1.0.0">
+<meta name="application-name" content="Phenotype">
+<script src="snicker-ui.js?v=1.0.0"></script>
+<script src="https://snicker02.github.io/shared/bridge.js"></script>
+<!-- GoatCounter analytics (privacy-friendly, no cookies) -->
+<script data-goatcounter="https://snicker02.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+</head>
+<body class="ph ph-empty">
+
+<div id="viewer" class="ph-viewer">
+  <div id="pan" class="ph-pan"><canvas id="cv" aria-label="Your photo. Drag on a color to change it."></canvas><canvas id="over" aria-hidden="true"></canvas></div>
+  <div class="ph-tools">
+    <button type="button" id="tFit" class="ph-tool" title="Fit the photo to the view (0)" hidden>Fit</button>
+    <button type="button" id="tPlay" class="ph-tool" title="Play or pause the animation (Space)">Play</button>
+    <button type="button" id="tCmp" class="ph-tool" title="Hold to see the original photo (O)">Hold for original</button>
+  </div>
+  <div id="chip" class="ph-chip" hidden><i></i><span></span></div>
+  <div id="welcome" class="ph-cover">
+    <div class="ph-card">
+      <h1>Phenotype</h1>
+      <p>Choose a photo. The app reads it and builds the controls from what it finds, so every photo gets its own.</p>
+      <div class="ph-btns">
+        <button type="button" class="ph-big" id="wPick">Choose a photo</button>
+        <button type="button" class="ph-big ph-alt" id="wSample">Try a sample</button>
+      </div>
+      <p class="ph-small">Or drop or paste one here. Photos stay on this device.</p>
+      <p class="ph-small">Created with help from Claude AI</p>
+    </div>
+  </div>
+  <div id="busy" class="ph-cover ph-dim" hidden><div class="ph-card"><b id="busyT">Reading your photo…</b><div class="ph-prog" id="busyP" hidden><i></i></div><button type="button" class="ph-big ph-alt" id="busyX" hidden>Cancel</button></div></div>
+</div>
+
+<!-- the kit turns these into sections; main.js fills them with the traits found in the photo -->
+<div id="panels" hidden>
+  <section id="secPhoto"><h3>This photo</h3>
+    <p class="ph-start" data-with="reading">Choose a photo and its own controls appear here.</p>
+    <div id="reading" class="ph-reading" data-sk="keep" data-item="reading" data-item-label="What the photo is made of" data-tip="Its main colors by size. Tap one to see where it is."><div class="ph-bar" id="bar"></div><p id="found"></p></div>
+    <div class="ph-btnrow" data-item="traits" data-item-label="Save and load traits" data-tip="Keep your changes as a file and use them on another photo">
+      <button type="button" id="bSaveT">Save traits</button><button type="button" id="bLoadT">Load traits</button>
+    </div>
+  </section>
+  <section id="secColors"><h3>Colors</h3></section>
+  <section id="secRegions"><h3>Areas</h3></section>
+  <section id="secLight"><h3>Light</h3></section>
+  <section id="secTexture"><h3>Texture</h3></section>
+  <section id="secStructure"><h3>Structure</h3></section>
+  <section id="secSecond"><h3>Second photo</h3>
+    <div class="ph-second" data-item="second.pick" data-item-label="Choose a second photo" data-tip="Its traits can be given to the first">
+      <canvas id="thumbB" width="96" height="72" hidden></canvas>
+      <div class="ph-btnrow"><button type="button" id="bPickB">Choose second photo</button><button type="button" id="bSwap" disabled>Swap photos</button><button type="button" id="bDropB" disabled>Remove</button></div>
+      <p class="ph-note">Give this photo the other one’s colors, light, texture or lines.</p>
+    </div>
+  </section>
+  <section id="secAnim"><h3>Animate</h3>
+    <div class="ph-btnrow" data-item="anim.buttons" data-item-label="Play and Animate for me">
+      <button type="button" id="bAuto">Animate for me</button><button type="button" id="bPlay">Play</button><button type="button" id="bStop">Clear</button>
+    </div>
+  </section>
+  <section id="secView"><h3>View</h3>
+    <div class="row" data-wide><label for="sDrag">Dragging changes</label><select id="sDrag" data-tip="Sideways turns the hue, up and down changes brightness"><option value="c">The color there</option><option value="r">The whole area there</option><option value="">Nothing</option></select></div>
+    <div class="row" data-wide><label for="sLimit">Past the limit</label><select id="sLimit" data-tip="When a color goes past pure black, white or full color"><option value="0">Stop at the edge</option><option value="1">Fold back</option><option value="2">Wrap around</option></select></div>
+    <p class="ph-note" data-with="sDrag">Drag on the photo to change what’s under the pointer. Wheel or pinch zooms; right-drag or two fingers move it.</p>
+    <p class="ph-note">Phenotype v1.0.0 · MIT · © 2026 Brad Stefanov (snicker02)<br>Created with help from Claude AI</p>
+  </section>
+</div>
+<input type="file" id="fA" accept="image/*" hidden><input type="file" id="fB" accept="image/*" hidden><input type="file" id="fT" accept=".json,application/json" hidden>
+
+<script src="engine/analyze.js?v=1.0.0"></script>
+<script src="engine/params.js?v=1.0.0"></script>
+<script src="engine/renderer.js?v=1.0.0"></script>
+<script src="engine/video.js?v=1.0.0"></script>
+<script src="engine/looks.js?v=1.0.0"></script>
+<script src="main.js?v=1.0.0"></script>
+</body>
+</html>

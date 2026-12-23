@@ -1,0 +1,12 @@
+{
+  "name": "phenotype",
+  "version": "1.0.0",
+  "description": "Your photo decides the controls",
+  "license": "MIT",
+  "author": "Brad Stefanov (snicker02)",
+  "private": true,
+  "scripts": {
+    "check": "for f in main.js engine/*.js snicker-ui.js snicker-kit.js; do node --check $f || exit 1; done",
+    "test": "npm run check && node test/read.test.js && node test/shaders.test.js && python3 test/app.test.py"
+  }
+}
