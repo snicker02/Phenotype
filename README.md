@@ -60,6 +60,7 @@ No build step and no libraries. It opens from disk by double-clicking `index.htm
 
 ## Changelog
 
+- **1.0.1** — **Simple** now has the theme picker, shelf, fullscreen and help buttons too.
 - **1.0.0** — First release: your photo decides which controls you get, from its colors and light to its patterns and horizon.
 
 ## License
