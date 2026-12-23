@@ -1,7 +1,7 @@
 /* Phenotype — app: loading, the panels built from the photo, history, animation, export. MIT, (c) 2026 Brad Stefanov (snicker02) */
 (function () {
   'use strict';
-  var PH = window.PH, VERSION = '1.0.0', $ = function (id) { return document.getElementById(id); };
+  var PH = window.PH, VERSION = '1.0.1', $ = function (id) { return document.getElementById(id); };
   var V = PH.defaults(), T = null, B = null, full = null, prev = null, fullB = null, limit = 0;
   var kit = null, R = null, cv = $('cv'), view = $('viewer'), Z = { s: 1, x: 0, y: 0 }, base = { w: 1, h: 1 };
   var FULL = matchMedia('(pointer: coarse)').matches ? 3072 : 4096, PREV = 1600;
@@ -58,7 +58,7 @@
       sections: [{ id: 'photo', title: 'This photo', icon: 'sparkle', el: $('secPhoto') }, { id: 'colors', title: 'Colors', icon: 'color', el: $('secColors') }, { id: 'regions', title: 'Areas', icon: 'shape', el: $('secRegions') },
         { id: 'light', title: 'Light', icon: 'light', el: $('secLight') }, { id: 'texture', title: 'Texture', icon: 'detail', el: $('secTexture') }, { id: 'structure', title: 'Structure', icon: 'warp', el: $('secStructure') },
         { id: 'second', title: 'Second photo', icon: 'layers', el: $('secSecond') }, { id: 'anim', title: 'Animate', icon: 'anim', el: $('secAnim') }, { id: 'view', title: 'View', icon: 'lens', el: $('secView') }],
-      actions: { open: function () { $('fA').click(); }, random: function () { if (need()) { setAll(PH.surprise(T)); commit(); } }, reset: function () { setAll(PH.defaults()); limit = 0; $('sLimit').value = '0'; stopAnim(); commit(); }, shelf: !!window.SnickerShelf },
+      actions: { open: function () { $('fA').click(); }, random: function () { if (need()) { setAll(PH.surprise(T)); commit(); } }, reset: function () { setAll(PH.defaults()); limit = 0; $('sLimit').value = '0'; stopAnim(); commit(); }, shelf: function () { /* SnickerShelf.mount listens to the button */ } },
       presetFiles: false,
       presets: PH.looks.map(function (l) { return { name: l[0], run: function () { if (need()) { setAll(Object.assign(PH.defaults(), l[1](T))); commit(); } } }; }),
       levels: LV,
@@ -71,6 +71,7 @@
       keys: [['Drag on the photo', 'Sideways: hue · up / down: brightness'], ['Tap / click', 'Show what is there'], ['Wheel / pinch', 'Zoom'], ['Right-drag / two fingers', 'Move the photo'], ['O (hold)', 'Original'], ['Space', 'Play / pause'], ['0', 'Fit']]
     });
     $('panels').hidden = true;
+    if (!window.SnickerShelf && kit.shelfButton) kit.shelfButton.hidden = true;   // offline: nothing to open
     if (window.SnickerShelf && kit.shelfButton) SnickerShelf.mount({ app: 'Phenotype', button: kit.shelfButton, onImage: function (f) { loadFile(f); }, getImage: function () { if (!T) throw new Error('choose a photo first'); return imageBlob(full.width, full.height, 'image/png'); }, getMeta: function () { return { name: 'phenotype.png' }; } });
   }
   function need() { if (T) return true; toast('Choose a photo first'); return false; }
